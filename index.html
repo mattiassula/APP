@@ -345,7 +345,7 @@ function pagina(d){
   h+='<button class="fine" id="fine">Fine seduta</button>';
   return h;
 }
-function campo(k,c,v,ph,im,u){return '<div class="campo'+(u?' u':'')+'" data-k="'+k+'" data-c="'+c+'"><input inputmode="'+im+'" enterkeyhint="next" value="'+esc(v)+'" placeholder="'+esc(ph)+'">'+(u?'<span class="u">'+u+'</span>':'')+'<span class="st"></span></div>'}
+function campo(k,c,v,ph,im,u){return '<div class="campo'+(u?' u':'')+'" data-k="'+k+'" data-c="'+c+'"><input inputmode="'+im+'" enterkeyhint="next" value="'+esc(v)+'" placeholder="'+esc(ph)+'">'+(u?'<span class="u">'+esc(u)+'</span>':'')+'<span class="st"></span></div>'}
 function lega(){legaCheckin();slLega();mcLega();
   tutti('.campo input').forEach(function(el){
     el.addEventListener('change',function(){salva(el.parentNode,el.value.trim())});
@@ -560,14 +560,14 @@ function senzaProgramma(){S=null;CACHE={};$('st').textContent='Programma';$('sf'
 function avvia(){setTimeout(nonLettiChat,1500);setTimeout(acControlla,300);setTimeout(ntAvvia,2500);document.body.classList.remove('nolog');STO={d:null,det:null,q:'',b:0,sez:'car'};PRG={d:null,det:null,posa:'frontale',a:'',b:'',img:{}};AG={d:null,tipo:0,modo:'',k:'',t:0,vai:false};PF=null;tab('home');HM.d=null;forseTour();setTimeout(posInd,50);scheletro();$('acc').textContent=CRED.c+' \u25BE';
   chiama('settimana',[CRED,0],function(d){if(d.vuoto){senzaProgramma();return}CACHE={};CACHE[d.sett]=d;S=d;G=(d.oggi.sett===d.sett&&d.oggi.g)?d.oggi.g:primo(d);disegna();precarica(d.sett+1);precarica(d.sett-1)},
     function(t){$('pista').innerHTML='<div class="pag"><div class="riposo"><div class="eyebrow">Problema</div><h1 style="font-size:20px">'+esc(t)+'</h1><p><button class="btn" style="flex:none;padding:0 18px;margin-top:10px" onclick="avvia()">Riprova</button></p></div></div>'})}
-function dimentica(){if(CRED&&CRED.t){var v=CRED;chiama('esci',[v],function(){},function(){})}scrivi(null);try{window.top.postMessage({msc:'esci'},'*')}catch(e){}}
+function dimentica(){if(CRED&&CRED.t){var v=CRED;chiama('esci',[v],function(){},function(){})}scrivi(null);try{window.top.postMessage({msc:'esci'},location.origin)}catch(e){}}
 function esci(t,tieni){acChiudi();mcCronoFine();MC.note=null;MC.cal=null;MC.mus=0;ntFerma();chiudiChat();CAT.d=null;if($('catPan'))$('catPan').classList.remove('on');CH.d=null;CCH.el=null;CCH.cod=null;CCH.conv=null;badgeChat(0);coChatBadge(0);if(CH.stop){try{CH.stop()}catch(e){}CH.stop=null}if(!tieni)dimentica();document.body.classList.add('nolog');CRED=null;S=null;CACHE={};$('pop').classList.remove('on');$('vaioggi').classList.remove('on');$('lerr').textContent=t||'';$('lgo').disabled=false;$('lgo').textContent='Entra';$('login').classList.add('on')}
 $('lform').onsubmit=function(ev){ev.preventDefault();var c={c:$('lc').value.trim(),p:$('lp').value};
   if(!c.c||!c.p){$('lerr').textContent='Scrivi email e password';return}
   $('lgo').disabled=true;$('lgo').textContent='Controllo...';$('lerr').textContent='';
   var ric=$('lric').checked;
-  chiama('accedi',[c,ric],function(r){if(r&&r.coach){CRED=ric&&r.token?{c:r.codice,t:r.token,coach:1}:{c:c.c,p:c.p,coach:1};if(CRED.t){scrivi(CRED);try{window.top.postMessage({msc:'cred',c:CRED.c,t:CRED.t},'*')}catch(e){}}else scrivi(null);$('lp').value='';document.activeElement&&document.activeElement.blur();avviaCoach();return}try{if(r&&r.nome)localStorage.setItem('msc_nome',r.nome)}catch(e){}
-    if(ric&&r&&r.token){CRED={c:r.codice||c.c,t:r.token};scrivi(CRED);try{window.top.postMessage({msc:'cred',c:CRED.c,t:CRED.t},'*')}catch(e){}}else{CRED=c;scrivi(null)}
+  chiama('accedi',[c,ric],function(r){if(r&&r.coach){CRED=ric&&r.token?{c:r.codice,t:r.token,coach:1}:{c:c.c,p:c.p,coach:1};if(CRED.t){scrivi(CRED);try{window.top.postMessage({msc:'cred',c:CRED.c,t:CRED.t},location.origin)}catch(e){}}else scrivi(null);$('lp').value='';document.activeElement&&document.activeElement.blur();avviaCoach();return}try{if(r&&r.nome)localStorage.setItem('msc_nome',r.nome)}catch(e){}
+    if(ric&&r&&r.token){CRED={c:r.codice||c.c,t:r.token};scrivi(CRED);try{window.top.postMessage({msc:'cred',c:CRED.c,t:CRED.t},location.origin)}catch(e){}}else{CRED=c;scrivi(null)}
     $('lp').value='';$('login').classList.remove('on');document.activeElement&&document.activeElement.blur();avvia()},
     function(t){$('lgo').disabled=false;$('lgo').textContent='Entra';$('lerr').textContent=t})};
 $('acc').onclick=function(ev){ev.stopPropagation();$('pop').classList.toggle('on')};
@@ -576,7 +576,7 @@ $('esci').onclick=function(){esci('')};
 function etTema(){$('tema').textContent=document.documentElement.getAttribute('data-tema')==='chiaro'?'Tema scuro':'Tema chiaro'}
 function cambiaTema(ev){ev.stopPropagation();var t=document.documentElement.getAttribute('data-tema')==='chiaro'?'scuro':'chiaro';
   document.documentElement.setAttribute('data-tema',t);try{localStorage.setItem('msc_tema',t)}catch(e){}etTema();avvisaTema();$('pop').classList.remove('on')}
-function avvisaTema(){try{window.top.postMessage({msc:'tema',tema:document.documentElement.getAttribute('data-tema')},'*')}catch(e){}}
+function avvisaTema(){try{window.top.postMessage({msc:'tema',tema:document.documentElement.getAttribute('data-tema')},location.origin)}catch(e){}}
 avvisaTema();
 $('tema').onclick=cambiaTema;tutti('.tema').forEach(function(b){b.onclick=cambiaTema});etTema();
 $('vaioggi').onclick=function(){if(!S)return;var o=S.oggi;if(o.sett===S.sett){vai(o.g)}else apri(o.sett,o.g)};
@@ -3626,7 +3626,7 @@ function rAnd(){var d=CO.and,h='<div class="co-card"><h3>Andamento per settimana
 CRED=leggi();
 if(CRED&&CRED.c&&(CRED.p||CRED.t)){if(CRED.coach)avviaCoach();else avvia()}
 else if(window.top!==window){var fattoAcc=false,fineAcc=function(d){if(fattoAcc)return;fattoAcc=true;if(d&&d.c&&d.t){CRED={c:String(d.c),t:String(d.t)};scrivi(CRED);avvia()}else esci('',true)};
-  window.addEventListener('message',function(ev){var d=ev.data;if(ev.source===window.top&&d&&d.msc==='cred')fineAcc(d)});
-  try{window.top.postMessage({msc:'pronto'},'*')}catch(e){}setTimeout(function(){fineAcc(null)},1000)}
+  window.addEventListener('message',function(ev){var d=ev.data;if(ev.source===window.top&&ev.origin===location.origin&&d&&d.msc==='cred')fineAcc(d)});
+  try{window.top.postMessage({msc:'pronto'},location.origin)}catch(e){}setTimeout(function(){fineAcc(null)},1000)}
 else esci('',true);
 </script></body></html>
