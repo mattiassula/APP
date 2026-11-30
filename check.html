@@ -1271,7 +1271,7 @@ function ckvXlsTesto(buf) {
 /* ---------- PDF: testo delle pagine; se non c'e' testo e' una scansione ---------- */
 async function ckvPdfTesto(file) {
   const lib = await loadPdfJs();
-  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
   const pagine = [];
   for (let i = 1; i <= Math.min(doc.numPages, 40); i++) {
     const tc = await (await doc.getPage(i)).getTextContent();
@@ -5981,7 +5981,7 @@ async function loadPdfJs() {
 }
 async function pdfToImages(file) {
   const lib = await loadPdfJs();
-  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
   const out = [];
   for (let i = 1; i <= Math.min(doc.numPages, 12); i++) {
     const page = await doc.getPage(i);
