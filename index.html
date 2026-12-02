@@ -341,7 +341,7 @@ function pagina(d){
       '<button class="vid" data-sto="'+e.k+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15l3.5-4 3 2.5L18 8"/></svg>Storico</button>'+
       '<button class="vid" data-up="'+e.k+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>Carica video</button>';
     prima+='<div class="azioni">'+az+cxDischiBtn(e)+mcAzioni(e)+'</div>';
-    h+='<div class="es" data-k="'+e.k+'" data-n="'+n+'"><div class="tes"><span class="n">'+(i<9?'0':'')+(i+1)+'</span>'+mcTitolo(e)+'<span class="ok">Fatto</span></div><div class="chips">'+chips+'</div>'+mcNota(e)+(e.note?'<div class="cn">'+esc(e.note)+'</div>':'')+prima;
+    h+='<div class="es" data-k="'+e.k+'" data-n="'+n+'" data-g="'+d.g+'" data-w="'+S.sett+'"><div class="tes"><span class="n">'+(i<9?'0':'')+(i+1)+'</span>'+mcTitolo(e)+'<span class="ok">Fatto</span></div><div class="chips">'+chips+'</div>'+mcNota(e)+(e.note?'<div class="cn">'+esc(e.note)+'</div>':'')+prima;
     h+='<div class="serie">';
     for(var j=1;j<=6;j++)h+='<div class="sr"'+(j>n?' style="display:none"':'')+'>'+mcLab(e,j)+mcCampi(e,p,j)+'<button class="sl-sp" data-sp="'+j+'" aria-label="Serie '+j+' fatta"></button></div>';
     h+='</div><div class="kg"><div class="rirf'+(e.rirf!==''?' on':'')+'"><span class="lab">RIR fatto</span>'+campo(e.k,'rir',e.rirf,'','decimal')+'</div>';
@@ -385,12 +385,17 @@ function lega2(){
   tutti('[data-up]').forEach(function(b){b.onclick=function(){var e=es(b.dataset.up);if(e)apriUpload(e)}});vdSegna();
 }
 function salva(box,v){
-  var es=box.closest('.es');if(!es||!S||!S.giorni)return;var k=+es.dataset.k,c=box.dataset.c,d=S.giorni[G-1],e=d.esercizi.filter(function(x){return x.k===k})[0];
+  var es=box.closest('.es');if(!es||!S||!S.giorni)return;var k=+es.dataset.k,c=box.dataset.c;
+  // giorno e settimana della casella (2/12): se nel frattempo il cliente e' passato a un altro giorno o settimana
+  // (scorrendo con il dito, o un timer che finisce dopo), il valore va comunque nella seduta giusta
+  var g=+es.dataset.g||G,w=+es.dataset.w||S.sett,d=w===S.sett?S.giorni[g-1]:null,e=d&&d.esercizi.filter(function(x){return x.k===k})[0];
+  if(w===S.sett&&!e)return;
   if(c!=='note'&&v!==''&&isNaN(Number(v.replace(',','.')))){box.classList.add('err');toast('Scrivi un numero');return}
   var vv=c==='note'?v:(v===''?'':Number(v.replace(',','.')));
-  if(c.charAt(0)==='k'){e.ks[+c.slice(1)-1]=vv;e.kg=maxKg(e.ks)}else if(c==='rir')e.rirf=vv;else if(c==='note')e.notecl=vv;else{var si=+c.slice(1);e.s[si-1]=vv;if(vv!==''&&n_(e.ks[si-1])===null)copiaKg(es,e,si)}
-  STO.d=null;progresso();box.classList.remove('salvo','err');box.classList.add('inv');
-  chiama('salva',[CRED,S.sett,G,k,c,vv],function(){box.classList.remove('inv');if(v!=='')box.classList.add('salvo');slDopoSalva(c)},
+  if(e){if(c.charAt(0)==='k'){e.ks[+c.slice(1)-1]=vv;e.kg=maxKg(e.ks)}else if(c==='rir')e.rirf=vv;else if(c==='note')e.notecl=vv;else{var si=+c.slice(1);e.s[si-1]=vv;if(vv!==''&&n_(e.ks[si-1])===null)copiaKg(es,e,si)}
+    STO.d=null;if(g===G)progresso()}
+  box.classList.remove('salvo','err');box.classList.add('inv');
+  chiama('salva',[CRED,w,g,k,c,vv],function(){box.classList.remove('inv');if(v!=='')box.classList.add('salvo');slDopoSalva(c)},
     function(t){box.classList.remove('inv');box.classList.add('err');toast(t||'Non salvato, riprova')});
 }
 // ripetizioni scritte senza peso: prende il peso della serie prima (se c'e')
