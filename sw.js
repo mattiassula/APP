@@ -42,7 +42,9 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || './', self.location.href).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => {
-    const c = l.find((x) => x.url.startsWith(self.location.origin));
+    // area coach e app del cliente sono due pagine dello stesso sito: si porta in primo piano quella giusta
+    const coach = new URL(url).pathname.includes('/coach');
+    const c = l.find((x) => x.url.startsWith(self.location.origin) && new URL(x.url).pathname.includes('/coach') === coach);
     if (c) { c.focus(); c.postMessage({ msc: 'notifica', url }); return; }
     return self.clients.openWindow(url);
   }));
