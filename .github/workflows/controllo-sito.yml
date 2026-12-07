@@ -1,0 +1,46 @@
+# Dopo ogni pubblicazione del sito (e ogni mattina) un browser automatico apre mscoaching-app.it e /coach.
+# Se qualcosa non va apre una segnalazione (issue) in questo repository: GitHub la manda a Matti per email.
+name: Controllo del sito
+on:
+  workflow_run:
+    workflows: ["pages-build-deployment"]
+    types: [completed]
+  schedule:
+    - cron: '17 6 * * *'   # 7:17 a Roma (ora solare)
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: controllo-sito
+jobs:
+  controllo:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --ignore-scripts playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - name: Attesa che il sito nuovo sia in linea
+        if: github.event_name == 'workflow_run'
+        run: sleep 60
+      - name: Controllo
+        run: node .github/controllo-sito.mjs https://mscoaching-app.it 2>&1 | tee esito.txt; exit ${PIPESTATUS[0]}
+      - name: Segnalazione a Matti
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Il controllo automatico di mscoaching-app.it ha trovato problemi."
+            echo
+            echo '```'
+            tail -n 40 esito.txt 2>/dev/null || echo "nessun dettaglio"
+            echo '```'
+            echo
+            echo "Dettagli: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > corpo.md
+          gh issue create --repo "${{ github.repository }}" --title "Controllo del sito: qualcosa non va ($(date -u +%d/%m))" --body-file corpo.md
