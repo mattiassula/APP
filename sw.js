@@ -4,7 +4,7 @@
 // - tutto il resto dello stesso sito: la copia salvata subito, aggiornata in sottofondo
 // Le chiamate al server (Supabase, altri siti) non passano di qui: i dati del cliente non finiscono nella cache.
 const CACHE = 'msc-v1';
-const PAGINE = ['./', './coach/', './manifest.webmanifest', './icona-192.png', './icona-512.png'];
+const PAGINE = ['./', './coach/', './manifest.webmanifest', './icona-192.png', './icona-512.png', './logo-ms.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PAGINE)).catch(() => {}).then(() => self.skipWaiting()));
